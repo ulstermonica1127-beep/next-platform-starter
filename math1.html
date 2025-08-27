@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魔法九九乘法學院</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .magic-sparkle {
+            animation: sparkle 2s infinite;
+        }
+        
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+        }
+        
+        .bounce-in {
+            animation: bounceIn 0.6s ease-out;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            50% { transform: scale(1.05); }
+            70% { transform: scale(0.9); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .star-burst {
+            animation: starBurst 0.8s ease-out;
+        }
+        
+        @keyframes starBurst {
+            0% { transform: scale(0) rotate(0deg); opacity: 0; }
+            50% { transform: scale(1.3) rotate(180deg); opacity: 1; }
+            100% { transform: scale(1) rotate(360deg); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+    <!-- 背景星星 -->
+    <div class="fixed inset-0 pointer-events-none">
+        <div class="absolute top-10 left-10 text-yellow-300 text-2xl magic-sparkle">✨</div>
+        <div class="absolute top-20 right-20 text-pink-300 text-xl magic-sparkle" style="animation-delay: 0.5s;">⭐</div>
+        <div class="absolute bottom-20 left-20 text-blue-300 text-2xl magic-sparkle" style="animation-delay: 1s;">✨</div>
+        <div class="absolute bottom-10 right-10 text-purple-300 text-xl magic-sparkle" style="animation-delay: 1.5s;">⭐</div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- 標題區域 -->
+        <div class="text-center mb-8">
+            <h1 class="text-5xl font-bold text-white mb-4 drop-shadow-lg">
+                🧙‍♂️ 魔法九九乘法學院 ✨
+            </h1>
+            <p class="text-xl text-purple-100">和魔法師小夥伴一起學習神奇的乘法咒語！</p>
+        </div>
+
+        <!-- 遊戲狀態區域 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- 魔法師角色 -->
+            <div class="bg-gradient-to-br from-purple-400 to-pink-500 rounded-3xl p-6 text-center shadow-2xl">
+                <div class="text-6xl mb-4 float">🧙‍♀️</div>
+                <h3 class="text-2xl font-bold text-white mb-2">魔法師露娜</h3>
+                <p class="text-purple-100">你的學習夥伴</p>
+                <div id="wizard-message" class="mt-4 bg-white bg-opacity-20 rounded-2xl p-3 text-white font-semibold">
+                    歡迎來到魔法學院！準備好學習乘法咒語了嗎？
+                </div>
+            </div>
+
+            <!-- 積分系統 -->
+            <div class="bg-gradient-to-br from-yellow-400 to-orange-500 rounded-3xl p-6 text-center shadow-2xl">
+                <div class="text-6xl mb-4">🏆</div>
+                <h3 class="text-2xl font-bold text-white mb-2">魔法積分</h3>
+                <div id="score" class="text-4xl font-bold text-white mb-2">0</div>
+                <div class="flex justify-center space-x-2">
+                    <div id="trophy1" class="text-3xl opacity-30">🥉</div>
+                    <div id="trophy2" class="text-3xl opacity-30">🥈</div>
+                    <div id="trophy3" class="text-3xl opacity-30">🥇</div>
+                </div>
+            </div>
+
+            <!-- 關卡進度 -->
+            <div class="bg-gradient-to-br from-green-400 to-blue-500 rounded-3xl p-6 text-center shadow-2xl">
+                <div class="text-6xl mb-4">🎯</div>
+                <h3 class="text-2xl font-bold text-white mb-2">魔法關卡</h3>
+                <div id="level" class="text-4xl font-bold text-white mb-2">第 1 關</div>
+                <div class="bg-white bg-opacity-20 rounded-full h-4 mb-2">
+                    <div id="progress-bar" class="bg-white rounded-full h-4 transition-all duration-500" style="width: 0%"></div>
+                </div>
+                <p class="text-blue-100">連續答對 5 題升級！</p>
+            </div>
+        </div>
+
+        <!-- 遊戲區域 -->
+        <div class="bg-white bg-opacity-95 rounded-3xl p-8 shadow-2xl mb-8">
+            <div class="text-center">
+                <!-- 題目顯示 -->
+                <div class="mb-8">
+                    <div class="text-6xl mb-6">
+                        <span id="num1" class="text-purple-600 font-bold">2</span>
+                        <span class="text-gray-600 mx-4">×</span>
+                        <span id="num2" class="text-blue-600 font-bold">3</span>
+                        <span class="text-gray-600 mx-4">=</span>
+                        <span class="text-pink-500">?</span>
+                    </div>
+                </div>
+
+                <!-- 選項按鈕 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <button id="option1" class="option-btn bg-gradient-to-br from-red-400 to-pink-500 hover:from-red-500 hover:to-pink-600 text-white font-bold py-4 px-6 rounded-2xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                        6
+                    </button>
+                    <button id="option2" class="option-btn bg-gradient-to-br from-blue-400 to-purple-500 hover:from-blue-500 hover:to-purple-600 text-white font-bold py-4 px-6 rounded-2xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                        8
+                    </button>
+                    <button id="option3" class="option-btn bg-gradient-to-br from-green-400 to-teal-500 hover:from-green-500 hover:to-teal-600 text-white font-bold py-4 px-6 rounded-2xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                        10
+                    </button>
+                    <button id="option4" class="option-btn bg-gradient-to-br from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600 text-white font-bold py-4 px-6 rounded-2xl text-2xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                        12
+                    </button>
+                </div>
+
+                <!-- 結果顯示 -->
+                <div id="result" class="text-3xl font-bold mb-6 h-12"></div>
+
+                <!-- 控制按鈕 -->
+                <div class="flex justify-center space-x-4">
+                    <button id="next-btn" class="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-bold py-3 px-8 rounded-2xl text-xl shadow-lg transform hover:scale-105 transition-all duration-200 hidden">
+                        下一題 ✨
+                    </button>
+                    <button id="restart-btn" class="bg-gradient-to-r from-gray-500 to-gray-600 hover:from-gray-600 hover:to-gray-700 text-white font-bold py-3 px-8 rounded-2xl text-xl shadow-lg transform hover:scale-105 transition-all duration-200">
+                        重新開始 🔄
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 成就展示 -->
+        <div class="bg-gradient-to-r from-indigo-500 to-purple-600 rounded-3xl p-6 shadow-2xl">
+            <h3 class="text-2xl font-bold text-white text-center mb-4">🌟 魔法成就 🌟</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div id="achievement1" class="bg-white bg-opacity-20 rounded-2xl p-4 text-center opacity-50">
+                    <div class="text-3xl mb-2">🎯</div>
+                    <p class="text-white font-semibold">初學者</p>
+                    <p class="text-purple-100 text-sm">答對 5 題</p>
+                </div>
+                <div id="achievement2" class="bg-white bg-opacity-20 rounded-2xl p-4 text-center opacity-50">
+                    <div class="text-3xl mb-2">⚡</div>
+                    <p class="text-white font-semibold">閃電法師</p>
+                    <p class="text-purple-100 text-sm">連續答對 10 題</p>
+                </div>
+                <div id="achievement3" class="bg-white bg-opacity-20 rounded-2xl p-4 text-center opacity-50">
+                    <div class="text-3xl mb-2">🔥</div>
+                    <p class="text-white font-semibold">火焰大師</p>
+                    <p class="text-purple-100 text-sm">達到第 5 關</p>
+                </div>
+                <div id="achievement4" class="bg-white bg-opacity-20 rounded-2xl p-4 text-center opacity-50">
+                    <div class="text-3xl mb-2">👑</div>
+                    <p class="text-white font-semibold">乘法之王</p>
+                    <p class="text-purple-100 text-sm">獲得 1000 分</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 遊戲狀態
+        let score = 0;
+        let level = 1;
+        let correctAnswers = 0;
+        let consecutiveCorrect = 0;
+        let currentQuestion = {};
+        
+        // 音效模擬（使用 Web Audio API 創建簡單音效）
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration, type = 'sine') {
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playCorrectSound() {
+            // 正確答案的愉快音效
+            playSound(523.25, 0.2); // C5
+            setTimeout(() => playSound(659.25, 0.2), 100); // E5
+            setTimeout(() => playSound(783.99, 0.3), 200); // G5
+        }
+        
+        function playWrongSound() {
+            // 錯誤答案的音效
+            playSound(220, 0.5, 'sawtooth');
+        }
+        
+        function playLevelUpSound() {
+            // 升級音效
+            for(let i = 0; i < 5; i++) {
+                setTimeout(() => playSound(440 + i * 110, 0.1), i * 50);
+            }
+        }
+        
+        // 生成新題目
+        function generateQuestion() {
+            const num1 = Math.floor(Math.random() * 9) + 1;
+            const num2 = Math.floor(Math.random() * 9) + 1;
+            const correctAnswer = num1 * num2;
+            
+            // 生成選項
+            const options = [correctAnswer];
+            while(options.length < 4) {
+                const wrongAnswer = Math.floor(Math.random() * 81) + 1;
+                if(!options.includes(wrongAnswer)) {
+                    options.push(wrongAnswer);
+                }
+            }
+            
+            // 打亂選項順序
+            for(let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            
+            currentQuestion = {
+                num1,
+                num2,
+                correctAnswer,
+                options
+            };
+            
+            // 更新顯示
+            document.getElementById('num1').textContent = num1;
+            document.getElementById('num2').textContent = num2;
+            
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach((btn, index) => {
+                btn.textContent = options[index];
+                btn.disabled = false;
+                btn.classList.remove('opacity-50', 'cursor-not-allowed');
+            });
+            
+            document.getElementById('result').textContent = '';
+            document.getElementById('next-btn').classList.add('hidden');
+        }
+        
+        // 更新魔法師訊息
+        function updateWizardMessage(message) {
+            document.getElementById('wizard-message').textContent = message;
+        }
+        
+        // 更新積分顯示
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            
+            // 更新獎杯
+            if(score >= 100) {
+                document.getElementById('trophy1').classList.remove('opacity-30');
+                document.getElementById('trophy1').classList.add('star-burst');
+            }
+            if(score >= 500) {
+                document.getElementById('trophy2').classList.remove('opacity-30');
+                document.getElementById('trophy2').classList.add('star-burst');
+            }
+            if(score >= 1000) {
+                document.getElementById('trophy3').classList.remove('opacity-30');
+                document.getElementById('trophy3').classList.add('star-burst');
+            }
+        }
+        
+        // 更新關卡
+        function updateLevel() {
+            document.getElementById('level').textContent = `第 ${level} 關`;
+            const progress = (correctAnswers % 5) * 20;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+        }
+        
+        // 檢查成就
+        function checkAchievements() {
+            if(correctAnswers >= 5) {
+                document.getElementById('achievement1').classList.remove('opacity-50');
+                document.getElementById('achievement1').classList.add('bounce-in');
+            }
+            if(consecutiveCorrect >= 10) {
+                document.getElementById('achievement2').classList.remove('opacity-50');
+                document.getElementById('achievement2').classList.add('bounce-in');
+            }
+            if(level >= 5) {
+                document.getElementById('achievement3').classList.remove('opacity-50');
+                document.getElementById('achievement3').classList.add('bounce-in');
+            }
+            if(score >= 1000) {
+                document.getElementById('achievement4').classList.remove('opacity-50');
+                document.getElementById('achievement4').classList.add('bounce-in');
+            }
+        }
+        
+        // 處理答案選擇
+        function handleAnswer(selectedAnswer) {
+            const optionButtons = document.querySelectorAll('.option-btn');
+            optionButtons.forEach(btn => {
+                btn.disabled = true;
+                btn.classList.add('opacity-50', 'cursor-not-allowed');
+            });
+            
+            if(selectedAnswer === currentQuestion.correctAnswer) {
+                // 答對了
+                playCorrectSound();
+                document.getElementById('result').innerHTML = '<span class="text-green-500">🎉 太棒了！答對了！</span>';
+                score += 20 + (level * 5);
+                correctAnswers++;
+                consecutiveCorrect++;
+                
+                updateWizardMessage(`太厲害了！你已經掌握了 ${currentQuestion.num1} × ${currentQuestion.num2} 的魔法咒語！`);
+                
+                // 檢查是否升級
+                if(correctAnswers % 5 === 0) {
+                    level++;
+                    playLevelUpSound();
+                    updateWizardMessage(`🎊 恭喜升級到第 ${level} 關！你越來越厲害了！`);
+                }
+                
+            } else {
+                // 答錯了
+                playWrongSound();
+                document.getElementById('result').innerHTML = `<span class="text-red-500">😅 再試試看！正確答案是 ${currentQuestion.correctAnswer}</span>`;
+                consecutiveCorrect = 0;
+                
+                // 添加搖晃動畫
+                document.querySelector('.bg-white.bg-opacity-95').classList.add('shake');
+                setTimeout(() => {
+                    document.querySelector('.bg-white.bg-opacity-95').classList.remove('shake');
+                }, 500);
+                
+                updateWizardMessage('沒關係，魔法需要練習！讓我們繼續努力吧！');
+            }
+            
+            updateScore();
+            updateLevel();
+            checkAchievements();
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+        
+        // 事件監聽器
+        document.querySelectorAll('.option-btn').forEach((btn, index) => {
+            btn.addEventListener('click', () => {
+                const selectedAnswer = parseInt(btn.textContent);
+                handleAnswer(selectedAnswer);
+            });
+        });
+        
+        document.getElementById('next-btn').addEventListener('click', () => {
+            generateQuestion();
+        });
+        
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            score = 0;
+            level = 1;
+            correctAnswers = 0;
+            consecutiveCorrect = 0;
+            
+            updateScore();
+            updateLevel();
+            updateWizardMessage('歡迎來到魔法學院！準備好學習乘法咒語了嗎？');
+            
+            // 重置成就
+            document.querySelectorAll('[id^="achievement"]').forEach(achievement => {
+                achievement.classList.add('opacity-50');
+                achievement.classList.remove('bounce-in');
+            });
+            
+            // 重置獎杯
+            document.querySelectorAll('[id^="trophy"]').forEach(trophy => {
+                trophy.classList.add('opacity-30');
+                trophy.classList.remove('star-burst');
+            });
+            
+            generateQuestion();
+        });
+        
+        // 初始化遊戲
+        generateQuestion();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'975ab4fb7785718b',t:'MTc1NjI4ODY3MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
